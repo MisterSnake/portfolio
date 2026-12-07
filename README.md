@@ -2,6 +2,11 @@
 
 A single-page portfolio built with plain HTML and CSS — no build step, no dependencies.
 
+**Live site:**
+
+- English: https://jolly-moss-04c1e4b0f.5.azurestaticapps.net/en/index.html
+- Spanish: https://jolly-moss-04c1e4b0f.5.azurestaticapps.net/es/index.html
+
 ## Languages and URLs
 
 | URL | Page |
