@@ -54,8 +54,8 @@ az ad sp create --id $APP_ID
 az role assignment create --assignee $APP_ID --role Contributor --scope "/subscriptions/$SUBSCRIPTION_ID/resourceGroups/rg-portfolio"
 
 # PowerShell 5.1 mangles inline JSON passed to az, so write it to files first.
-'{"name":"main","issuer":"https://token.actions.githubusercontent.com","subject":"repo:MisterSnake/portfolio:ref:refs/heads/main","audiences":["api://AzureADTokenExchange"]}' | Set-Content -Encoding ascii fc-main.json
-'{"name":"pr","issuer":"https://token.actions.githubusercontent.com","subject":"repo:MisterSnake/portfolio:pull_request","audiences":["api://AzureADTokenExchange"]}' | Set-Content -Encoding ascii fc-pr.json
+'{"name":"main","issuer":"https://token.actions.githubusercontent.com","subject":"repo:MisterSnake@36684081/portfolio@1487297275:ref:refs/heads/main","audiences":["api://AzureADTokenExchange"]}' | Set-Content -Encoding ascii fc-main.json
+'{"name":"pull-request","issuer":"https://token.actions.githubusercontent.com","subject":"repo:MisterSnake@36684081/portfolio@1487297275:pull_request","audiences":["api://AzureADTokenExchange"]}' | Set-Content -Encoding ascii fc-pr.json
 az ad app federated-credential create --id $APP_ID --parameters fc-main.json
 az ad app federated-credential create --id $APP_ID --parameters fc-pr.json
 Remove-Item fc-main.json, fc-pr.json
@@ -75,8 +75,8 @@ APP_ID=$(az ad app create --display-name gh-portfolio-deploy --query appId -o ts
 az ad sp create --id $APP_ID
 az role assignment create --assignee $APP_ID --role Contributor   --scope /subscriptions/$SUBSCRIPTION_ID/resourceGroups/rg-portfolio
 
-az ad app federated-credential create --id $APP_ID --parameters '{"name":"main","issuer":"https://token.actions.githubusercontent.com","subject":"repo:MisterSnake/portfolio:ref:refs/heads/main","audiences":["api://AzureADTokenExchange"]}'
-az ad app federated-credential create --id $APP_ID --parameters '{"name":"pr","issuer":"https://token.actions.githubusercontent.com","subject":"repo:MisterSnake/portfolio:pull_request","audiences":["api://AzureADTokenExchange"]}'
+az ad app federated-credential create --id $APP_ID --parameters '{"name":"main","issuer":"https://token.actions.githubusercontent.com","subject":"repo:MisterSnake@36684081/portfolio@1487297275:ref:refs/heads/main","audiences":["api://AzureADTokenExchange"]}'
+az ad app federated-credential create --id $APP_ID --parameters '{"name":"pull-request","issuer":"https://token.actions.githubusercontent.com","subject":"repo:MisterSnake@36684081/portfolio@1487297275:pull_request","audiences":["api://AzureADTokenExchange"]}'
 
 echo "AZURE_CLIENT_ID=$APP_ID"
 echo "AZURE_TENANT_ID=$(az account show --query tenantId -o tsv)"
