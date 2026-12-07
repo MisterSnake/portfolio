@@ -71,7 +71,6 @@ jobs:
         run: |
           mkdir dist
           cp -r index.html en es style.css theme.js staticwebapp.config.json dist/
-          if [ -f resume.pdf ]; then cp resume.pdf dist/; fi
 
       - name: Upload site
         uses: Azure/static-web-apps-deploy@v1

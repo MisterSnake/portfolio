@@ -30,11 +30,11 @@ python -m http.server 8000   # then visit http://localhost:8000/en/ or /es/
 ### Content
 
 - Projects are `<article class="card">` elements. Copy an existing one to add another.
-- The "Download résumé" buttons link to `resume.pdf` in the repo root. That file isn't committed yet.
+- The résumé PDF is deliberately not published. The hero button ("Request my résumé" / "Solicitar mi CV") is a `mailto:` link with a prefilled subject (English and Spanish). Do not add PDFs of the résumé to the repo.
 
 ## Deployment
 
 - `.github/workflows/azure-static-web-apps.yml` logs in to Azure with OIDC, deploys `infra/main.bicep` (the Static Web App, Free tier, `eastus2`) to resource group `rg-portfolio`, fetches the deployment token at runtime and uploads the site. Pull requests run a Bicep `what-if` instead and get a preview environment, which is deleted when the PR closes.
-- Only the site files are published: the workflow's "Stage site files" step copies `index.html`, `en/`, `es/`, `style.css`, `theme.js`, `staticwebapp.config.json` and `resume.pdf` (if present) into `dist/`. **A new top-level site file or folder must be added to that step**, or it won't be deployed.
+- Only the site files are published: the workflow's "Stage site files" step copies `index.html`, `en/`, `es/`, `style.css`, `theme.js` and `staticwebapp.config.json` into `dist/`. **A new top-level site file or folder must be added to that step**, or it won't be deployed.
 - `staticwebapp.config.json` sets security headers and redirects 404s to the root language redirect.
 - The one-time Azure/GitHub setup (resource group, app registration, federated credentials, secrets) is in `README.md`.

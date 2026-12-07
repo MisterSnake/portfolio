@@ -20,7 +20,7 @@ Both pages share `style.css` and `theme.js`. When you change content, update **b
 ## Edit the content
 
 - Projects — each project is an `<article class="card">`; copy one to add another
-- Put your résumé in the repo root as `resume.pdf` (both "Download résumé" buttons link to it)
+- The résumé is not published. The hero "Request my résumé" / "Solicitar mi CV" button opens an email to you with the subject already filled in, so you decide who gets the PDF
 
 Colors are CSS variables at the top of `style.css` (dark theme first, then `[data-theme="light"]`).
 
@@ -40,7 +40,7 @@ The site is hosted on **Azure Static Web Apps, Free tier**. The workflow `.githu
 - on every push to `main`, deploys the infrastructure in `infra/main.bicep` and uploads the site;
 - on pull requests, shows a Bicep `what-if` and publishes a preview environment (URL posted as a PR comment), removed when the PR is closed.
 
-Only the site files (`index.html`, `en/`, `es/`, `style.css`, `theme.js`, `staticwebapp.config.json`, `resume.pdf`) are published.
+Only the site files (`index.html`, `en/`, `es/`, `style.css`, `theme.js`, `staticwebapp.config.json`) are published.
 
 ### One-time setup
 
