@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Overview
 
-Static, bilingual (English/Spanish) single-page portfolio in plain HTML, CSS and vanilla JS. There is no build step, package manager, linter or test suite. It is deployed with GitHub Pages from `main`, root folder.
+Static, bilingual (English/Spanish) single-page portfolio in plain HTML, CSS and vanilla JS. There is no build step, package manager, linter or test suite. It is hosted on Azure Static Web Apps (Free tier) and deployed by GitHub Actions on every push to `main` (see Deployment).
 
 ## Preview
 
@@ -31,3 +31,10 @@ python -m http.server 8000   # then visit http://localhost:8000/en/ or /es/
 
 - Projects are `<article class="card">` elements. Copy an existing one to add another.
 - The "Download résumé" buttons link to `resume.pdf` in the repo root. That file isn't committed yet.
+
+## Deployment
+
+- `.github/workflows/azure-static-web-apps.yml` logs in to Azure with OIDC, deploys `infra/main.bicep` (the Static Web App, Free tier, `eastus2`) to resource group `rg-portfolio`, fetches the deployment token at runtime and uploads the site. Pull requests run a Bicep `what-if` instead and get a preview environment, which is deleted when the PR closes.
+- Only the site files are published: the workflow's "Stage site files" step copies `index.html`, `en/`, `es/`, `style.css`, `theme.js`, `staticwebapp.config.json` and `resume.pdf` (if present) into `dist/`. **A new top-level site file or folder must be added to that step**, or it won't be deployed.
+- `staticwebapp.config.json` sets security headers and redirects 404s to the root language redirect.
+- The one-time Azure/GitHub setup (resource group, app registration, federated credentials, secrets) is in `README.md`.
