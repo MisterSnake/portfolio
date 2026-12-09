@@ -30,6 +30,7 @@ python -m http.server 8000   # then visit http://localhost:8000/en/ or /es/
 ### Content
 
 - Projects are `<article class="card">` elements. Copy an existing one to add another.
+- A project can have a description page, such as `en/task-manager.html` and `es/task-manager.html`. These are EN/ES pairs with the same rules as the index pages: same markup and section ids, an EN/ES switch that goes to the other version of the same page, and `hreflang` tags that point at the file. Diagrams are plain HTML and CSS (`.diagram`, `.node`, `.flow` in `style.css`).
 - The résumé PDF is deliberately not published. The hero button ("Request my résumé" / "Solicitar mi CV") is a `mailto:` link with a prefilled subject (English and Spanish). Do not add PDFs of the résumé to the repo.
 
 ## Deployment

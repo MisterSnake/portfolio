@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Task Manager: architecture and design — Esteban Muñoz</title>
+  <meta name="description" content="Architecture and design decisions behind Task Manager, a .NET and Angular application with Clean Architecture, CQRS and automated delivery to Azure.">
+  <meta property="og:title" content="Task Manager: architecture and design — Esteban Muñoz">
+  <meta property="og:description" content="Clean Architecture, CQRS, security, testing and Azure delivery decisions in a .NET and Angular application.">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="en_US">
+  <link rel="alternate" hreflang="en" href="../en/task-manager.html">
+  <link rel="alternate" hreflang="es" href="../es/task-manager.html">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2338bdf8'/%3E%3Ctext x='16' y='22' font-family='monospace' font-size='15' font-weight='700' text-anchor='middle' fill='%230b0f14'%3EEM%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../style.css">
+  <script>
+    (function () {
+      var saved = localStorage.getItem('theme');
+      var theme = saved || (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="logo" href="index.html">esteban<span>.muñoz</span></a>
+      <nav aria-label="Main">
+        <ul class="nav-links">
+          <li><a href="index.html#about">About</a></li>
+          <li><a href="index.html#projects">Projects</a></li>
+          <li><a href="index.html#experience">Experience</a></li>
+          <li><a href="index.html#education">Education</a></li>
+          <li><a href="index.html#contact">Contact</a></li>
+        </ul>
+      </nav>
+      <div class="lang-switch" role="group" aria-label="Language">
+        <a href="../en/task-manager.html" aria-current="page" hreflang="en" lang="en">EN</a>
+        <a href="../es/task-manager.html" hreflang="es" lang="es">ES</a>
+      </div>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to light theme" aria-pressed="false" data-label-light="Switch to light theme" data-label-dark="Switch to dark theme">
+        <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="main">
+    <article class="container article">
+      <p class="article-back"><a href="index.html#projects">← Back to projects</a></p>
+      <p class="eyebrow">Architecture and design</p>
+      <h1>Task Manager</h1>
+      <p class="article-lead">A task management application with user accounts, built to show how I structure a full-stack system: what I chose, why, and what each choice costs.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="https://gray-sea-078b71510.8.azurestaticapps.net" target="_blank" rel="noopener noreferrer">Open the app ↗</a>
+        <a class="btn btn-ghost" href="https://github.com/MisterSnake/ToDoList" target="_blank" rel="noopener noreferrer">View the code ↗</a>
+      </div>
+
+      <section id="overview">
+        <h2>Overview</h2>
+        <p>Users sign up, log in and manage their own tasks, each with a title, description, status and due date. The project is a monorepo with a .NET 11 API and an Angular 22 single-page app, backed by SQL Server and deployed to Azure.</p>
+        <p>It started as a walking skeleton: before the first feature was added, every layer was wired up and every kind of test had run once.</p>
+        <ul class="tags"><li>.NET 11</li><li>Minimal APIs</li><li>MediatR</li><li>EF Core</li><li>Dapper</li><li>FluentValidation</li><li>Angular 22</li><li>Angular Material</li><li>SQL Server</li><li>Azure</li><li>Bicep</li><li>GitHub Actions</li></ul>
+      </section>
+
+      <section id="architecture">
+        <h2>Clean Architecture</h2>
+        <p>The backend has four projects, and dependencies only point inward.</p>
+        <figure class="diagram">
+          <div class="layers">
+            <div class="layer-row">
+              <div class="node"><strong>Api</strong><span>Endpoints, auth, error handling. Wires up Infrastructure.</span></div>
+              <div class="node"><strong>Infrastructure</strong><span>EF Core, Dapper, password hashing, tokens</span></div>
+            </div>
+            <div class="layer-arrow" aria-hidden="true">↓</div>
+            <div class="node"><strong>Application</strong><span>Commands, queries, validators, interfaces</span></div>
+            <div class="layer-arrow" aria-hidden="true">↓</div>
+            <div class="node node-accent"><strong>Domain</strong><span>Entities, no dependencies</span></div>
+          </div>
+          <figcaption>Api and Infrastructure depend on Application, which depends only on Domain.</figcaption>
+        </figure>
+        <ul>
+          <li><strong>The rules are enforced, not just agreed on.</strong> Unit tests inspect the project and assembly references and fail if a layer points outward. A few lines of reflection avoided one more dependency.</li>
+          <li><strong>Domain knows nothing about persistence.</strong> All database mapping lives in <code>IEntityTypeConfiguration</code> classes in Infrastructure.</li>
+          <li><strong>Specific repositories.</strong> Each interface exposes only what its use cases need, with no generic repository or unit-of-work wrapper over EF Core.</li>
+          <li><strong>Trade-off:</strong> the entities are deliberately thin. Business rules live in Application, which is simple for this size of system but would not scale to a complex domain.</li>
+        </ul>
+      </section>
+
+      <section id="cqrs">
+        <h2>Separate paths for writes and reads (CQRS)</h2>
+        <p>Every request is a MediatR command or query that passes through a validation behavior before reaching its handler.</p>
+        <figure class="diagram">
+          <p class="flow-label">Write</p>
+          <ol class="flow">
+            <li class="node">Command</li>
+            <li class="node">Validation</li>
+            <li class="node">Handler</li>
+            <li class="node">Repository · EF Core</li>
+          </ol>
+          <p class="flow-label">Read</p>
+          <ol class="flow">
+            <li class="node">Query</li>
+            <li class="node">Validation</li>
+            <li class="node">Handler</li>
+            <li class="node">Reader · Dapper</li>
+          </ol>
+          <p class="node node-accent flow-store">One SQL Server database</p>
+          <figcaption>The split is in the code, not in the data: there is a single database.</figcaption>
+        </figure>
+        <ul>
+          <li><strong>EF Core for writes</strong> for change tracking and migrations; <strong>Dapper for reads</strong> for direct control of the SQL and the shape of the result.</li>
+          <li><strong>Pagination happens in the database</strong> with <code>OFFSET/FETCH</code>, capped at 100 items. An index on owner, due date, creation date and id matches the sort order, so pages are stable.</li>
+          <li><strong>Trade-off:</strong> offset pagination is enough for personal task lists. A much larger dataset would call for keyset pagination.</li>
+          <li><strong>Trade-off:</strong> concurrent edits follow "last write wins".</li>
+        </ul>
+      </section>
+
+      <section id="api">
+        <h2>API and error handling</h2>
+        <ul>
+          <li><strong>Minimal APIs with route groups.</strong> <code>/api/auth</code> and <code>/api/tasks</code> each set their own body size limit and access rules.</li>
+          <li><strong>Secure by default.</strong> Endpoints require authentication unless they explicitly opt out.</li>
+          <li><strong>One error format.</strong> A chain of global exception handlers turns failures into <code>ProblemDetails</code> responses with a trace id, so the frontend handles errors in one place. Internal details appear only in development.</li>
+          <li><strong>Exceptions over a Result type</strong>, which means less ceremony in every handler.</li>
+        </ul>
+      </section>
+
+      <section id="security">
+        <h2>Security</h2>
+        <figure class="diagram">
+          <ol class="flow">
+            <li class="node">Log in</li>
+            <li class="node">Argon2id check</li>
+            <li class="node">JWT issued (60 min)</li>
+            <li class="node">Interceptor adds it to each call</li>
+          </ol>
+          <figcaption>Authentication flow.</figcaption>
+        </figure>
+        <ul>
+          <li><strong>Argon2id with a salt per user and a pepper</strong> kept outside the database. The cost parameters are stored with each hash, so they can be raised later.</li>
+          <li><strong>No account enumeration.</strong> Registration answers the same way for new and existing emails, and logging in with an unknown email still verifies a dummy hash. The trade-off is a less specific message for legitimate users.</li>
+          <li><strong>Ownership is part of every query.</strong> Task data access always requires the owner id, taken from the token and never from the request body.</li>
+          <li><strong>404 instead of 403</strong> for another user's task, so ids cannot be probed.</li>
+          <li><strong>Rate limiting, HTTPS and exact-origin CORS.</strong> Authentication endpoints are limited per IP, and the API refuses to start outside development with missing or development secrets.</li>
+          <li><strong>Trade-offs:</strong> there is no refresh token or server-side revocation, the token lives in <code>sessionStorage</code> (exposed to XSS, limited by its short life), and the rate limiter is in memory, which is only correct with a single instance.</li>
+        </ul>
+      </section>
+
+      <section id="frontend">
+        <h2>Frontend</h2>
+        <ul>
+          <li><strong>Standalone components, no zone.js.</strong> State is held in small signal-based stores.</li>
+          <li><strong>Four interceptors with a deliberate order:</strong> authentication, error handling, pending calls and API base URL. The token is only attached to relative URLs, so the base URL is added last.</li>
+          <li><strong>List state lives in the URL</strong>, so it survives a reload, the back button and sharing.</li>
+          <li><strong>Angular Material</strong> for accessible, first-party components. The layout shows a table on wide screens and cards on phones.</li>
+          <li><strong>Explained waits.</strong> If a call takes more than five seconds, a notice explains that the server is starting.</li>
+          <li><strong>Build once, configure at runtime.</strong> The API address comes from a <code>config.json</code> file read before the app starts.</li>
+        </ul>
+      </section>
+
+      <section id="testing">
+        <h2>Testing</h2>
+        <ul>
+          <li><strong>Test-driven development</strong> as the working rule, in backend and frontend.</li>
+          <li><strong>Unit tests</strong> with xUnit, Shouldly, NSubstitute and Bogus; Vitest on the frontend.</li>
+          <li><strong>Integration tests against a real SQL Server</strong> in a Testcontainers container, running the real migrations and the API through <code>WebApplicationFactory</code>.</li>
+          <li><strong>Combined coverage.</strong> Unit and integration results are merged into one report: about 99% line and 92% branch coverage on the backend.</li>
+          <li><strong>Not covered yet:</strong> there are no end-to-end browser tests.</li>
+        </ul>
+      </section>
+
+      <section id="delivery">
+        <h2>Cloud and delivery</h2>
+        <ul>
+          <li><strong>Designed around Azure's free offers:</strong> Static Web Apps for the frontend, Container Apps scaling from zero to one for the API, and serverless Azure SQL Database. The cost is a cold start of up to about a minute.</li>
+          <li><strong>SQL Server replaced PostgreSQL</strong> early on, because Azure SQL's free offer does not expire after 12 months. It was switched before any real data existed.</li>
+          <li><strong>No database password.</strong> The API connects with a managed identity that can only read and write data.</li>
+          <li><strong>Infrastructure as code and OIDC.</strong> GitHub Actions tests, builds and deploys with Bicep, without long-lived Azure credentials.</li>
+          <li><strong>Migrations run in the pipeline</strong>, not at application startup, so the running API needs no permission to change the schema.</li>
+          <li><strong>Health probes that let the database sleep.</strong> The platform probes the port rather than the health endpoint, which would query the database and keep it awake.</li>
+        </ul>
+      </section>
+
+      <section id="process">
+        <h2>Spec-driven development</h2>
+        <p>Each change was written up with <a href="https://github.com/Fission-AI/OpenSpec" target="_blank" rel="noopener noreferrer">OpenSpec</a> before it was built: proposal, specification, design and task list. The designs record the decisions above, including the options that were rejected, and are versioned with the code.</p>
+      </section>
+
+      <div class="hero-actions article-end">
+        <a class="btn btn-primary" href="https://gray-sea-078b71510.8.azurestaticapps.net" target="_blank" rel="noopener noreferrer">Open the app ↗</a>
+        <a class="btn btn-ghost" href="https://github.com/MisterSnake/ToDoList" target="_blank" rel="noopener noreferrer">View the code ↗</a>
+      </div>
+      <p class="article-back"><a href="index.html#projects">← Back to projects</a></p>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>© <span id="year">2026</span> Esteban Muñoz.</p>
+    </div>
+  </footer>
+
+  <script src="../theme.js"></script>
+</body>
+</html>

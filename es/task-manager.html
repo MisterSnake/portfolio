@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Task Manager: arquitectura y diseño — Esteban Muñoz</title>
+  <meta name="description" content="Decisiones de arquitectura y diseño de Task Manager, una aplicación .NET y Angular con Clean Architecture, CQRS y despliegue automatizado en Azure.">
+  <meta property="og:title" content="Task Manager: arquitectura y diseño — Esteban Muñoz">
+  <meta property="og:description" content="Decisiones sobre Clean Architecture, CQRS, seguridad, pruebas y despliegue en Azure en una aplicación .NET y Angular.">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="es_CL">
+  <link rel="alternate" hreflang="en" href="../en/task-manager.html">
+  <link rel="alternate" hreflang="es" href="../es/task-manager.html">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2338bdf8'/%3E%3Ctext x='16' y='22' font-family='monospace' font-size='15' font-weight='700' text-anchor='middle' fill='%230b0f14'%3EEM%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../style.css">
+  <script>
+    (function () {
+      var saved = localStorage.getItem('theme');
+      var theme = saved || (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Saltar al contenido</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="logo" href="index.html">esteban<span>.muñoz</span></a>
+      <nav aria-label="Principal">
+        <ul class="nav-links">
+          <li><a href="index.html#about">Sobre mí</a></li>
+          <li><a href="index.html#projects">Proyectos</a></li>
+          <li><a href="index.html#experience">Experiencia</a></li>
+          <li><a href="index.html#education">Formación</a></li>
+          <li><a href="index.html#contact">Contacto</a></li>
+        </ul>
+      </nav>
+      <div class="lang-switch" role="group" aria-label="Idioma">
+        <a href="../en/task-manager.html" hreflang="en" lang="en">EN</a>
+        <a href="../es/task-manager.html" aria-current="page" hreflang="es" lang="es">ES</a>
+      </div>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Cambiar a tema claro" aria-pressed="false" data-label-light="Cambiar a tema claro" data-label-dark="Cambiar a tema oscuro">
+        <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="main">
+    <article class="container article">
+      <p class="article-back"><a href="index.html#projects">← Volver a proyectos</a></p>
+      <p class="eyebrow">Arquitectura y diseño</p>
+      <h1>Task Manager</h1>
+      <p class="article-lead">Una aplicación de gestión de tareas con cuentas de usuario, creada para mostrar cómo estructuro un sistema full stack: qué elegí, por qué lo elegí y qué implica cada decisión.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="https://gray-sea-078b71510.8.azurestaticapps.net" target="_blank" rel="noopener noreferrer">Abrir la app ↗</a>
+        <a class="btn btn-ghost" href="https://github.com/MisterSnake/ToDoList" target="_blank" rel="noopener noreferrer">Ver el código ↗</a>
+      </div>
+
+      <section id="overview">
+        <h2>Resumen</h2>
+        <p>Los usuarios se registran, inician sesión y gestionan sus propias tareas, cada una con título, descripción, estado y fecha de vencimiento. El proyecto es un monorepo con una API en .NET 11 y una aplicación de una sola página en Angular 22, que usa SQL Server y se despliega en Azure.</p>
+        <p>Comenzó como un esqueleto funcional: antes de agregar la primera funcionalidad, se recorrieron todas las capas y se probó cada tipo de test.</p>
+        <ul class="tags"><li>.NET 11</li><li>Minimal APIs</li><li>MediatR</li><li>EF Core</li><li>Dapper</li><li>FluentValidation</li><li>Angular 22</li><li>Angular Material</li><li>SQL Server</li><li>Azure</li><li>Bicep</li><li>GitHub Actions</li></ul>
+      </section>
+
+      <section id="architecture">
+        <h2>Clean Architecture</h2>
+        <p>El backend tiene cuatro proyectos y las dependencias solo apuntan hacia adentro.</p>
+        <figure class="diagram">
+          <div class="layers">
+            <div class="layer-row">
+              <div class="node"><strong>Api</strong><span>Endpoints, autenticación, manejo de errores. Conecta Infrastructure.</span></div>
+              <div class="node"><strong>Infrastructure</strong><span>EF Core, Dapper, hash de contraseñas, tokens</span></div>
+            </div>
+            <div class="layer-arrow" aria-hidden="true">↓</div>
+            <div class="node"><strong>Application</strong><span>Comandos, consultas, validadores, interfaces</span></div>
+            <div class="layer-arrow" aria-hidden="true">↓</div>
+            <div class="node node-accent"><strong>Domain</strong><span>Entidades, sin dependencias</span></div>
+          </div>
+          <figcaption>Api e Infrastructure dependen de Application, que depende solo de Domain.</figcaption>
+        </figure>
+        <ul>
+          <li><strong>Las reglas no solo se acuerdan: se verifican.</strong> Las pruebas unitarias revisan las referencias entre proyectos y ensamblados y fallan si una capa apunta hacia afuera. Bastaron unas pocas líneas con reflexión para evitar una dependencia adicional.</li>
+          <li><strong>El dominio no sabe nada de persistencia.</strong> Todo el mapeo a la base de datos vive en clases <code>IEntityTypeConfiguration</code> en Infrastructure.</li>
+          <li><strong>Repositorios específicos.</strong> Cada interfaz expone solo lo que sus casos de uso necesitan, sin repositorio genérico ni una capa de unidad de trabajo sobre EF Core.</li>
+          <li><strong>Costo asumido:</strong> las entidades son deliberadamente simples. Las reglas de negocio viven en Application, algo adecuado para un sistema de este tamaño, pero no para un dominio complejo.</li>
+        </ul>
+      </section>
+
+      <section id="cqrs">
+        <h2>Caminos separados para escribir y leer (CQRS)</h2>
+        <p>Cada solicitud es un comando o una consulta de MediatR que pasa por una etapa de validación antes de llegar a su manejador.</p>
+        <figure class="diagram">
+          <p class="flow-label">Escritura</p>
+          <ol class="flow">
+            <li class="node">Comando</li>
+            <li class="node">Validación</li>
+            <li class="node">Manejador</li>
+            <li class="node">Repositorio · EF Core</li>
+          </ol>
+          <p class="flow-label">Lectura</p>
+          <ol class="flow">
+            <li class="node">Consulta</li>
+            <li class="node">Validación</li>
+            <li class="node">Manejador</li>
+            <li class="node">Lector · Dapper</li>
+          </ol>
+          <p class="node node-accent flow-store">Una sola base de datos SQL Server</p>
+          <figcaption>La separación está en el código, no en los datos: hay una sola base de datos.</figcaption>
+        </figure>
+        <ul>
+          <li><strong>EF Core para escribir</strong>, por el seguimiento de cambios y las migraciones; <strong>Dapper para leer</strong>, por el control directo del SQL y de la forma del resultado.</li>
+          <li><strong>La paginación ocurre en la base de datos</strong> con <code>OFFSET/FETCH</code>, con un máximo de 100 elementos. Un índice por dueño, vencimiento, fecha de creación e id respalda el ordenamiento, de modo que la paginación es estable.</li>
+          <li><strong>Costo asumido:</strong> la paginación por desplazamiento basta para listas personales de tareas. Un volumen mucho mayor requeriría paginación por cursor (<em>keyset</em>).</li>
+          <li><strong>Costo asumido:</strong> en ediciones simultáneas gana la última escritura.</li>
+        </ul>
+      </section>
+
+      <section id="api">
+        <h2>API y manejo de errores</h2>
+        <ul>
+          <li><strong>Minimal APIs con grupos de rutas.</strong> <code>/api/auth</code> y <code>/api/tasks</code> definen cada uno su propio límite de tamaño y sus reglas de acceso.</li>
+          <li><strong>Seguro por defecto.</strong> Los endpoints exigen autenticación salvo que se excluyan explícitamente.</li>
+          <li><strong>Un solo formato de error.</strong> Una cadena de manejadores globales de excepciones convierte las fallas en respuestas <code>ProblemDetails</code> con un identificador de traza, lo que permite al frontend tratar los errores en un solo lugar. Los detalles internos solo aparecen en desarrollo.</li>
+          <li><strong>Excepciones en lugar de un tipo Result</strong>, lo que reduce el código repetitivo en cada manejador.</li>
+        </ul>
+      </section>
+
+      <section id="security">
+        <h2>Seguridad</h2>
+        <figure class="diagram">
+          <ol class="flow">
+            <li class="node">Inicio de sesión</li>
+            <li class="node">Verificación Argon2id</li>
+            <li class="node">Se emite un JWT (60 min)</li>
+            <li class="node">Un interceptor lo agrega a cada llamada</li>
+          </ol>
+          <figcaption>Flujo de autenticación.</figcaption>
+        </figure>
+        <ul>
+          <li><strong>Argon2id con una sal por usuario y un <em>pepper</em></strong> guardado fuera de la base de datos. Los parámetros de costo se guardan con cada hash, por lo que se pueden aumentar más adelante.</li>
+          <li><strong>Sin enumeración de cuentas.</strong> El registro responde igual para correos nuevos y existentes, e iniciar sesión con un correo desconocido igual verifica un hash ficticio. A cambio, el usuario legítimo recibe un mensaje menos preciso.</li>
+          <li><strong>La propiedad es parte de cada consulta.</strong> El acceso a las tareas siempre exige el id del dueño, que sale del token y nunca del cuerpo de la solicitud.</li>
+          <li><strong>404 en lugar de 403</strong> para la tarea de otro usuario, para que no se pueda averiguar qué identificadores existen.</li>
+          <li><strong>Límite de solicitudes, HTTPS y CORS con origen exacto.</strong> Los endpoints de autenticación se limitan por IP, y fuera de desarrollo la API se niega a arrancar si faltan secretos o si son los de desarrollo.</li>
+          <li><strong>Costos asumidos:</strong> no hay <em>refresh token</em> ni revocación en el servidor, el token vive en <code>sessionStorage</code> (expuesto a XSS, acotado por su corta duración) y el límite de solicitudes está en memoria, lo que solo es correcto con una única instancia.</li>
+        </ul>
+      </section>
+
+      <section id="frontend">
+        <h2>Frontend</h2>
+        <ul>
+          <li><strong>Componentes standalone, sin zone.js.</strong> El estado vive en pequeños stores basados en signals.</li>
+          <li><strong>Cuatro interceptores con un orden deliberado:</strong> autenticación, errores, llamadas pendientes y URL base de la API. El token solo se agrega a URLs relativas, por eso la URL base se añade al final.</li>
+          <li><strong>El estado de la lista vive en la URL</strong>, por lo que se conserva al recargar, al usar el botón Atrás y al compartir el enlace.</li>
+          <li><strong>Angular Material</strong> por sus componentes oficiales y accesibles. En pantallas anchas se muestra una tabla y en el teléfono, tarjetas.</li>
+          <li><strong>Esperas explicadas.</strong> Si una llamada tarda más de cinco segundos, un aviso explica que el servidor está arrancando.</li>
+          <li><strong>Se compila una vez y se configura en tiempo de ejecución.</strong> La dirección de la API viene de un archivo <code>config.json</code> que se lee antes de iniciar la aplicación.</li>
+        </ul>
+      </section>
+
+      <section id="testing">
+        <h2>Pruebas</h2>
+        <ul>
+          <li><strong>Desarrollo guiado por pruebas (TDD)</strong> como regla de trabajo, en backend y frontend.</li>
+          <li><strong>Pruebas unitarias</strong> con xUnit, Shouldly, NSubstitute y Bogus; Vitest en el frontend.</li>
+          <li><strong>Pruebas de integración contra un SQL Server real</strong> en un contenedor de Testcontainers, con las migraciones reales y la API a través de <code>WebApplicationFactory</code>.</li>
+          <li><strong>Cobertura combinada.</strong> Los resultados unitarios y de integración se unen en un solo reporte: cerca de 99% de líneas y 92% de ramas en el backend.</li>
+          <li><strong>Aún sin cubrir:</strong> no hay pruebas de extremo a extremo en el navegador.</li>
+        </ul>
+      </section>
+
+      <section id="delivery">
+        <h2>Nube y despliegue</h2>
+        <ul>
+          <li><strong>Diseñado para aprovechar las ofertas gratuitas de Azure:</strong> Static Web Apps para el frontend, Container Apps escalando de cero a una instancia para la API y Azure SQL Database serverless. A cambio, el arranque en frío puede tardar cerca de un minuto.</li>
+          <li><strong>SQL Server reemplazó a PostgreSQL</strong> en una etapa temprana, porque la oferta gratuita de Azure SQL no vence a los 12 meses. El cambio se hizo antes de que existieran datos reales.</li>
+          <li><strong>Sin contraseña de base de datos.</strong> La API se conecta con una identidad administrada que solo puede leer y escribir datos.</li>
+          <li><strong>Infraestructura como código y OIDC.</strong> GitHub Actions prueba, compila y despliega con Bicep, sin credenciales de Azure de larga duración.</li>
+          <li><strong>Las migraciones se ejecutan en el pipeline</strong> y no al iniciar la aplicación, de modo que la API en ejecución no necesita permisos para cambiar el esquema.</li>
+          <li><strong>Sondas de salud que dejan dormir la base de datos.</strong> La plataforma revisa el puerto en lugar del endpoint de salud, que consultaría la base de datos y la mantendría despierta.</li>
+        </ul>
+      </section>
+
+      <section id="process">
+        <h2>Desarrollo guiado por especificaciones</h2>
+        <p>Cada cambio se documentó con <a href="https://github.com/Fission-AI/OpenSpec" target="_blank" rel="noopener noreferrer">OpenSpec</a> antes de construirlo: propuesta, especificación, diseño y lista de tareas. Los diseños registran las decisiones anteriores, incluidas las alternativas descartadas, y se versionan junto al código (en inglés).</p>
+      </section>
+
+      <div class="hero-actions article-end">
+        <a class="btn btn-primary" href="https://gray-sea-078b71510.8.azurestaticapps.net" target="_blank" rel="noopener noreferrer">Abrir la app ↗</a>
+        <a class="btn btn-ghost" href="https://github.com/MisterSnake/ToDoList" target="_blank" rel="noopener noreferrer">Ver el código ↗</a>
+      </div>
+      <p class="article-back"><a href="index.html#projects">← Volver a proyectos</a></p>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>© <span id="year">2026</span> Esteban Muñoz.</p>
+    </div>
+  </footer>
+
+  <script src="../theme.js"></script>
+</body>
+</html>
