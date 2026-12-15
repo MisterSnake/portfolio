@@ -62,7 +62,7 @@
         <h2>Resumen</h2>
         <p>Los usuarios se registran, inician sesión y gestionan sus propias tareas, cada una con título, descripción, estado y fecha de vencimiento. El proyecto es un monorepo con una API en .NET 11 y una aplicación de una sola página en Angular 22, que usa SQL Server y se despliega en Azure.</p>
         <p>Comenzó como un esqueleto funcional: antes de agregar la primera funcionalidad, se recorrieron todas las capas y se probó cada tipo de test.</p>
-        <ul class="tags"><li>.NET 11</li><li>Minimal APIs</li><li>MediatR</li><li>EF Core</li><li>Dapper</li><li>FluentValidation</li><li>Angular 22</li><li>Angular Material</li><li>SQL Server</li><li>Azure</li><li>Bicep</li><li>GitHub Actions</li></ul>
+        <ul class="tags"><li>.NET 11</li><li>Minimal APIs</li><li>MediatR</li><li>EF Core</li><li>Dapper</li><li>FluentValidation</li><li>Angular 22</li><li>Angular Material</li><li>SQL Server</li><li>Azure</li><li>Application Insights</li><li>Bicep</li><li>GitHub Actions</li></ul>
       </section>
 
       <section id="architecture">
@@ -178,6 +178,7 @@
           <li><strong>Diseñado para aprovechar las ofertas gratuitas de Azure:</strong> Static Web Apps para el frontend, Container Apps escalando de cero a una instancia para la API y Azure SQL Database serverless. A cambio, el arranque en frío puede tardar cerca de un minuto.</li>
           <li><strong>SQL Server reemplazó a PostgreSQL</strong> en una etapa temprana, porque la oferta gratuita de Azure SQL no vence a los 12 meses. El cambio se hizo antes de que existieran datos reales.</li>
           <li><strong>Sin contraseña de base de datos.</strong> La API se conecta con una identidad administrada que solo puede leer y escribir datos.</li>
+          <li><strong>Monitoreo con Application Insights.</strong> La API envía solicitudes, consultas SQL, excepciones y logs mediante OpenTelemetry. Se autentica con su identidad administrada, así que no hay una clave que pueda filtrarse. Un límite diario lo mantiene dentro del nivel gratuito: deja de recopilar en vez de cobrar.</li>
           <li><strong>Infraestructura como código y OIDC.</strong> GitHub Actions prueba, compila y despliega con Bicep, sin credenciales de Azure de larga duración.</li>
           <li><strong>Las migraciones se ejecutan en el pipeline</strong> y no al iniciar la aplicación, de modo que la API en ejecución no necesita permisos para cambiar el esquema.</li>
           <li><strong>Sondas de salud que dejan dormir la base de datos.</strong> La plataforma revisa el puerto en lugar del endpoint de salud, que consultaría la base de datos y la mantendría despierta.</li>

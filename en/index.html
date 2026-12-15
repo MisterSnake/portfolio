@@ -70,19 +70,19 @@
         <dl class="skills">
           <div>
             <dt>Languages</dt>
-            <dd><ul class="tags"><li>C#</li><li>JavaScript</li><li>TypeScript</li><li>Python</li><li>HTML</li><li>CSS</li><li>SASS</li></ul></dd>
+            <dd><ul class="tags"><li>C#</li><li>TypeScript</li><li>JavaScript</li><li>Python</li><li>SQL</li><li>HTML</li><li>CSS</li><li>SASS</li></ul></dd>
           </div>
           <div>
-            <dt>Frameworks</dt>
-            <dd><ul class="tags"><li>.NET Core</li><li>.NET Framework</li><li>Angular</li><li>ASP.NET Zero</li></ul></dd>
+            <dt>Frameworks and libraries</dt>
+            <dd><ul class="tags"><li>.NET Core</li><li>ASP.NET Core</li><li>.NET Framework</li><li>Angular</li><li>React</li><li>FastAPI</li><li>ASP.NET Zero</li></ul></dd>
           </div>
           <div>
             <dt>AI tools</dt>
-            <dd><ul class="tags"><li>GitHub Copilot</li><li>Claude Code</li><li>OpenSpec</li><li>Spec-Driven Development</li></ul></dd>
+            <dd><ul class="tags"><li>GitHub Copilot</li><li>Claude Code</li><li>OpenSpec</li><li>Spec-Driven Development</li><li>LangChain</li><li>AutoGen</li><li>OpenAI API</li><li>Claude API</li><li>Gemini API</li><li>PyTorch</li><li>ONNX Runtime</li></ul></dd>
           </div>
           <div>
             <dt>Other technologies</dt>
-            <dd><ul class="tags"><li>SQL Server</li><li>Entity Framework</li><li>LangChain</li><li>AutoGen</li><li>FastAPI</li><li>Hangfire</li><li>Razor</li><li>Web Forms</li><li>MongoDB</li><li>Pandas</li><li>Google Maps API</li><li>Crystal Reports</li><li>Visual Studio</li></ul></dd>
+            <dd><ul class="tags"><li>SQL Server</li><li>Entity Framework Core</li><li>Dapper</li><li>MediatR</li><li>WebSockets</li><li>Azure</li><li>Bicep</li><li>GitHub Actions</li><li>Azure DevOps</li><li>Docker</li><li>Application Insights</li><li>xUnit</li><li>Testcontainers</li><li>pytest</li><li>Vitest</li><li>Hangfire</li><li>Razor</li><li>Web Forms</li><li>MongoDB</li><li>Pandas</li><li>NumPy</li><li>Google Maps API</li><li>Crystal Reports</li><li>Visual Studio</li></ul></dd>
           </div>
         </dl>
       </div>
@@ -94,12 +94,13 @@
       <div class="projects-grid">
         <article class="card">
           <h3>U Cat — Multiplayer Browser Game</h3>
-          <p>A real-time multiplayer game for 2 to 5 players. A FastAPI backend runs the game rules and lobby over WebSockets, with a React + TypeScript frontend built for desktop and mobile. Covered by automated tests, deployed to Azure via GitHub Actions and Bicep, and built with spec-driven development (OpenSpec).</p>
-          <ul class="tags"><li>Python</li><li>FastAPI</li><li>WebSockets</li><li>React</li><li>TypeScript</li><li>Vite</li><li>Vitest</li><li>pytest</li><li>Docker</li><li>Azure</li><li>Bicep</li><li>GitHub Actions</li></ul>
+          <p>A real-time multiplayer game for 2 to 5 players. A FastAPI backend runs the game rules and lobby over WebSockets, with a React + TypeScript frontend built for desktop and mobile. Players can also face an AI opponent driven by a neural network I trained from scratch by self-play and serve with ONNX Runtime. Covered by automated tests, deployed to Azure via GitHub Actions and Bicep, and built with spec-driven development (OpenSpec).</p>
+          <ul class="tags"><li>Python</li><li>FastAPI</li><li>WebSockets</li><li>Neural Networks</li><li>PyTorch</li><li>ONNX Runtime</li><li>React</li><li>TypeScript</li><li>Vite</li><li>Vitest</li><li>pytest</li><li>Docker</li><li>Azure</li><li>Bicep</li><li>GitHub Actions</li></ul>
           <p class="card-note">Heads-up: the game server has a cold start, so the first load may take a little while.</p>
           <div class="card-links">
             <a href="https://lemon-bay-05e55200f.5.azurestaticapps.net/" target="_blank" rel="noopener noreferrer" aria-label="Play U Cat">Play ↗</a>
             <a href="https://github.com/MisterSnake/Ugato" target="_blank" rel="noopener noreferrer" aria-label="U Cat source code">Source ↗</a>
+            <a href="u-cat.html" aria-label="U Cat architecture and design">Architecture &amp; design →</a>
           </div>
         </article>
 

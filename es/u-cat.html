@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>U Cat: arquitectura y diseño — Esteban Muñoz</title>
+  <meta name="description" content="Decisiones de arquitectura y diseño de U Cat, un juego multijugador en tiempo real en el navegador con un oponente controlado por una red neuronal entrenada jugando contra sí misma.">
+  <meta property="og:title" content="U Cat: arquitectura y diseño — Esteban Muñoz">
+  <meta property="og:description" content="Una red neuronal entrenada desde cero jugando contra sí misma, ejecutada con ONNX Runtime dentro de un servidor de juego FastAPI en la capa gratuita de Azure.">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="es_CL">
+  <link rel="alternate" hreflang="en" href="../en/u-cat.html">
+  <link rel="alternate" hreflang="es" href="../es/u-cat.html">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2338bdf8'/%3E%3Ctext x='16' y='22' font-family='monospace' font-size='15' font-weight='700' text-anchor='middle' fill='%230b0f14'%3EEM%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../style.css">
+  <script>
+    (function () {
+      var saved = localStorage.getItem('theme');
+      var theme = saved || (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Saltar al contenido</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="logo" href="index.html">esteban<span>.muñoz</span></a>
+      <nav aria-label="Principal">
+        <ul class="nav-links">
+          <li><a href="index.html#about">Sobre mí</a></li>
+          <li><a href="index.html#projects">Proyectos</a></li>
+          <li><a href="index.html#experience">Experiencia</a></li>
+          <li><a href="index.html#education">Formación</a></li>
+          <li><a href="index.html#contact">Contacto</a></li>
+        </ul>
+      </nav>
+      <div class="lang-switch" role="group" aria-label="Idioma">
+        <a href="../en/u-cat.html" hreflang="en" lang="en">EN</a>
+        <a href="../es/u-cat.html" aria-current="page" hreflang="es" lang="es">ES</a>
+      </div>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Cambiar a tema claro" aria-pressed="false" data-label-light="Cambiar a tema claro" data-label-dark="Cambiar a tema oscuro">
+        <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="main">
+    <article class="container article">
+      <p class="article-back"><a href="index.html#projects">← Volver a proyectos</a></p>
+      <p class="eyebrow">Arquitectura y diseño</p>
+      <h1>U Cat</h1>
+      <p class="article-lead">Un juego multijugador en tiempo real en el navegador: un servidor de juego en FastAPI, un frontend en React y un oponente con IA, todo funcionando en la capa gratuita de Azure.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="https://lemon-bay-05e55200f.5.azurestaticapps.net/" target="_blank" rel="noopener noreferrer">Jugar ↗</a>
+        <a class="btn btn-ghost" href="https://github.com/MisterSnake/Ugato" target="_blank" rel="noopener noreferrer">Ver el código ↗</a>
+      </div>
+
+      <section id="overview">
+        <h2>Resumen</h2>
+        <p>De dos a cinco jugadores marcan por turnos celdas de un tablero compartido, de 8x8 a 30x30. Cada U de 5 celdas que forma un jugador suma un punto. La partida termina cuando el tablero se llena, cuando queda un solo jugador o cuando los jugadores votan terminarla. También se puede jugar solo contra la IA, en cuatro niveles: Fácil, Medio, Difícil y Muy difícil.</p>
+        <ul class="tags"><li>Python</li><li>FastAPI</li><li>WebSockets</li><li>Neural Networks</li><li>PyTorch</li><li>ONNX Runtime</li><li>NumPy</li><li>React</li><li>TypeScript</li><li>Vite</li><li>pytest</li><li>Vitest</li><li>Docker</li><li>Azure</li><li>Bicep</li><li>GitHub Actions</li></ul>
+      </section>
+
+      <section id="architecture">
+        <h2>Arquitectura</h2>
+        <p>El repositorio contiene tres aplicaciones independientes, cada una en su propia carpeta, con sus propias dependencias y sin una compilación compartida.</p>
+        <figure class="diagram">
+          <div class="layers">
+            <div class="layer-row">
+              <div class="node"><strong>Frontend</strong><span>React + TypeScript. Lobby y pantallas de juego, mouse y pantalla táctil. Azure Static Web Apps.</span></div>
+              <div class="node"><strong>Pipeline de entrenamiento</strong><span>PyTorch, offline. Entrena la IA y la exporta como modelos ONNX.</span></div>
+            </div>
+            <div class="layer-arrow" aria-hidden="true">↓</div>
+            <div class="node node-accent"><strong>Servidor del juego</strong><span>FastAPI en un solo proceso: reglas, lobby, partidas en memoria, temporizadores y jugadores IA. Azure Container Apps.</span></div>
+          </div>
+          <figcaption>El frontend se comunica con el servidor por un WebSocket; el pipeline de entrenamiento solo le entrega archivos de modelos.</figcaption>
+        </figure>
+        <ul>
+          <li><strong>El servidor es dueño de las reglas.</strong> Valida cada acción y envía el estado resultante a todos los jugadores. El frontend replica la validación solo para dar respuesta inmediata en los formularios.</li>
+          <li><strong>Un WebSocket por jugador</strong> lleva el lobby y la partida: el cliente envía acciones y el servidor transmite cada cambio en el momento en que ocurre.</li>
+          <li><strong>El entrenamiento queda fuera de producción.</strong> PyTorch pesa cientos de MB y el servidor nunca importa el código de entrenamiento. El único contrato entre ambos es el formato del modelo: entra el tablero y salen los puntajes de cada jugada y las probabilidades de ganar.</li>
+          <li><strong>Un frontend pensado para escritorio y teléfono,</strong> con zoom con la rueda del mouse en escritorio, manejo de toques en pantallas táctiles y animaciones de celdas que hacen fácil seguir cada jugada.</li>
+        </ul>
+      </section>
+
+      <section id="server">
+        <h2>Servidor del juego</h2>
+        <ul>
+          <li><strong>Un solo proceso guarda todas las partidas en memoria.</strong> FastAPI con un único worker y un solo ciclo de eventos asyncio que ejecuta todas las partidas, relojes de turno y temporizadores. Es simple y rápido, y cabe en una capa gratuita.</li>
+          <li><strong>WebSockets para jugar en tiempo real.</strong> El lobby y cada partida envían los cambios de estado a todos los jugadores en el momento en que ocurren.</li>
+          <li><strong>Reglas para jugadores reales.</strong> Relojes de turno opcionales con incremento, una fase de preparación antes de la primera jugada, avisos y luego expulsión para los jugadores inactivos, y una votación para terminar la partida antes.</li>
+          <li><strong>Costos asumidos:</strong> las partidas viven en memoria, así que el servidor nunca puede tener más de una réplica, y un despliegue termina las partidas en curso.</li>
+        </ul>
+      </section>
+
+      <section id="testing">
+        <h2>Pruebas</h2>
+        <ul>
+          <li><strong>Desarrollo guiado por pruebas (TDD)</strong> como regla de trabajo, en el backend, el frontend y el pipeline de entrenamiento.</li>
+          <li><strong>Un mismo conjunto de casos de reglas para dos motores.</strong> El motor de entrenamiento es una segunda copia de las reglas, así que los mismos casos de prueba, guardados como archivos de datos, se ejecutan contra él y contra las reglas del servidor, y una prueba mantiene idénticas ambas copias de los casos.</li>
+          <li><strong>La IA se prueba sin modelos entrenados.</strong> Las pruebas unitarias usan un modelo falso con salidas elegidas, y las de integración juegan una partida completa contra una red ONNX diminuta con pesos al azar.</li>
+          <li><strong>pytest y Vitest</strong> con React Testing Library; cada pull request ejecuta las pruebas, el lint, la compilación y una revisión de la plantilla Bicep.</li>
+        </ul>
+      </section>
+
+      <section id="delivery">
+        <h2>Nube y despliegue</h2>
+        <ul>
+          <li><strong>Diseñado para aprovechar las ofertas gratuitas de Azure:</strong> Static Web Apps para el frontend y Container Apps para el backend, escalando de cero a una réplica. A cambio, la primera visita tiene un arranque en frío corto.</li>
+          <li><strong>Infraestructura como código y OIDC.</strong> GitHub Actions compila la imagen del backend, la publica en GitHub Container Registry y despliega con Bicep, sin credenciales de Azure de larga duración.</li>
+          <li><strong>Los modelos se publican con el código.</strong> Los archivos ONNX y su tabla de niveles viven en el repositorio del backend, así que cada despliegue lleva un conjunto coherente.</li>
+        </ul>
+      </section>
+
+      <section id="process">
+        <h2>Desarrollo guiado por especificaciones</h2>
+        <p>Cada cambio se documentó con <a href="https://github.com/Fission-AI/OpenSpec" target="_blank" rel="noopener noreferrer">OpenSpec</a> antes de construirlo: propuesta, especificación, diseño y lista de tareas. El diseño del entrenamiento registra cada experimento, con sus mediciones y las alternativas descartadas, y se versiona junto al código (en inglés).</p>
+      </section>
+
+      <section id="ai">
+        <h2>La IA: una red neuronal entrenada</h2>
+        <p>La IA no tiene una estrategia escrita a mano. El código conoce las reglas del juego y nada más: cada jugada de la IA sale de una red neuronal que aprendió el juego jugando contra sí misma.</p>
+        <figure class="diagram">
+          <p class="flow-label">Entrenamiento (offline, en un notebook)</p>
+          <ol class="flow">
+            <li class="node">Partidas contra sí misma</li>
+            <li class="node">Una búsqueda elige las jugadas</li>
+            <li class="node">La red aprende de ellas</li>
+            <li class="node">Nuevo checkpoint</li>
+          </ol>
+          <p class="flow-label">Selección</p>
+          <ol class="flow">
+            <li class="node">Checkpoints</li>
+            <li class="node">Ranking Elo</li>
+            <li class="node">Tabla de niveles</li>
+            <li class="node">Exportación a ONNX</li>
+          </ol>
+          <p class="node node-accent flow-store">9 modelos repartidos en Fácil, Medio, Difícil y Muy difícil, publicados con el backend</p>
+          <figcaption>La red se entrena en un ciclo de partidas contra sí misma; un torneo entre sus checkpoints decide cuáles se convierten en niveles.</figcaption>
+        </figure>
+        <ul>
+          <li><strong>Una red residual pequeña para todos los tamaños de tablero.</strong> Seis bloques residuales convolucionales de 32 canales, unos 123.000 parámetros. Una cabeza de política da un puntaje por celda, y una cabeza de valor da la probabilidad de ganar de cada jugador, además del empate. Como es totalmente convolucional, la misma red juega en cualquier tablero de 8x8 a 30x30.</li>
+          <li><strong>Entrenada desde cero jugando contra sí misma,</strong> al estilo de Gumbel AlphaZero. Durante el entrenamiento, una búsqueda de 16 simulaciones por jugada actúa como profesora, y la red aprende las jugadas que la búsqueda elige. Una tercera cabeza, que predice la diferencia final de puntos, entrega una señal más rica que ganar o perder y se descarta al exportar el modelo.</li>
+          <li><strong>Sin GPU y sin costo.</strong> El entrenamiento corrió en la CPU de mi notebook. Las reglas se reescribieron como operaciones con tensores para avanzar cientos de partidas a la vez: una convolución con las cuatro formas de U encuentra en un solo paso todas las U completas del tablero.</li>
+          <li><strong>Un currículo por tamaño de tablero.</strong> El entrenamiento partió en tableros de 8x8 a 10x10 y pasó a 12x12. Nunca se entrena en tableros más grandes: la red traslada a ellos lo que aprende en los pequeños, y una evaluación lo verifica en tableros de hasta 30x30.</li>
+          <li><strong>Depurado con mediciones.</strong> El entrenamiento se estancó durante cientos de iteraciones. La causa era que la búsqueda ya no era más fuerte que la red sola, así que no tenía nada nuevo que enseñarle. Reajustar la búsqueda y los objetivos de entrenamiento rompió el estancamiento: los nuevos checkpoints ganaron entre 76% y 78% de los puntos contra los estancados.</li>
+          <li><strong>Los niveles salen de la propia historia de la red.</strong> Un ranking Elo de 27.000 partidas entre 22 checkpoints calificó a cada uno por grupo de tamaño de tablero. Cada nivel se queda con los checkpoints de su rango, de modo que un nivel más fácil es una red anterior y realmente más débil, no una red fuerte que comete errores al azar.</li>
+          <li><strong>Revisado por una persona, no solo con números.</strong> El ranking mide a los checkpoints entre sí, no contra personas. Jugar cada nivel mostró que todos eran un escalón demasiado fáciles, así que se volvieron a espaciar a partir del mismo ranking.</li>
+        </ul>
+      </section>
+
+      <section id="ai-play">
+        <h2>Jugar contra la red</h2>
+        <figure class="diagram">
+          <ol class="flow">
+            <li class="node">Tablero como 24 planos de entrada</li>
+            <li class="node">Red ONNX</li>
+            <li class="node">Máscara y muestreo del nivel</li>
+            <li class="node">Jugada</li>
+          </ol>
+          <figcaption>Cada jugada de la IA es una pasada de la red, unos 2 ms en un tablero de 30x30.</figcaption>
+        </figure>
+        <ul>
+          <li><strong>ONNX Runtime en lugar de PyTorch.</strong> Pesa unos 28 MB frente a cientos de MB, así que los modelos corren dentro del mismo servidor del juego con 0,25 vCPU, sin un servicio adicional y sin costo adicional.</li>
+          <li><strong>En producción la red juega sola.</strong> No hay búsqueda al jugar: cada jugada sale de la salida de la red y de la configuración de muestreo del nivel.</li>
+          <li><strong>Nunca bloquea el ciclo del juego.</strong> La inferencia corre en un hilo aparte con un límite de tiempo, así que las demás partidas y sus relojes siguen corriendo mientras la IA piensa.</li>
+          <li><strong>Variada, pero nunca absurda.</strong> Todos los niveles juegan con algo de azar para que las partidas se sientan humanas y no se repitan, pero una jugada solo se hace si la red la considera al menos 40% tan probable como su mejor opción. Además, antes de cada jugada el tablero se refleja o se gira al azar. Cada partida elige al azar una de las redes del nivel.</li>
+          <li><strong>La IA es un asiento sin conexión.</strong> Las reglas, los relojes y los temporizadores no necesitaron casos especiales. La única diferencia es que los jugadores IA nunca votan para terminar una partida.</li>
+          <li><strong>Una cadena de respaldo:</strong> si falla el modelo elegido, un modelo de respaldo hace esa jugada, y si también falla, una jugada legal al azar. Si no carga ningún modelo, la opción "Jugar contra la IA" simplemente se oculta.</li>
+          <li><strong>Costos asumidos:</strong> la IA solo juega partidas uno contra uno, y los niveles Fácil y Medio tienen una sola red cada uno.</li>
+        </ul>
+      </section>
+
+      <div class="hero-actions article-end">
+        <a class="btn btn-primary" href="https://lemon-bay-05e55200f.5.azurestaticapps.net/" target="_blank" rel="noopener noreferrer">Jugar ↗</a>
+        <a class="btn btn-ghost" href="https://github.com/MisterSnake/Ugato" target="_blank" rel="noopener noreferrer">Ver el código ↗</a>
+      </div>
+      <p class="article-back"><a href="index.html#projects">← Volver a proyectos</a></p>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>© <span id="year">2026</span> Esteban Muñoz.</p>
+    </div>
+  </footer>
+
+  <script src="../theme.js"></script>
+</body>
+</html>

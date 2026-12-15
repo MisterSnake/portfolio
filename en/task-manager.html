@@ -62,7 +62,7 @@
         <h2>Overview</h2>
         <p>Users sign up, log in and manage their own tasks, each with a title, description, status and due date. The project is a monorepo with a .NET 11 API and an Angular 22 single-page app, backed by SQL Server and deployed to Azure.</p>
         <p>It started as a walking skeleton: before the first feature was added, every layer was wired up and every kind of test had run once.</p>
-        <ul class="tags"><li>.NET 11</li><li>Minimal APIs</li><li>MediatR</li><li>EF Core</li><li>Dapper</li><li>FluentValidation</li><li>Angular 22</li><li>Angular Material</li><li>SQL Server</li><li>Azure</li><li>Bicep</li><li>GitHub Actions</li></ul>
+        <ul class="tags"><li>.NET 11</li><li>Minimal APIs</li><li>MediatR</li><li>EF Core</li><li>Dapper</li><li>FluentValidation</li><li>Angular 22</li><li>Angular Material</li><li>SQL Server</li><li>Azure</li><li>Application Insights</li><li>Bicep</li><li>GitHub Actions</li></ul>
       </section>
 
       <section id="architecture">
@@ -178,6 +178,7 @@
           <li><strong>Designed around Azure's free offers:</strong> Static Web Apps for the frontend, Container Apps scaling from zero to one for the API, and serverless Azure SQL Database. The cost is a cold start of up to about a minute.</li>
           <li><strong>SQL Server replaced PostgreSQL</strong> early on, because Azure SQL's free offer does not expire after 12 months. It was switched before any real data existed.</li>
           <li><strong>No database password.</strong> The API connects with a managed identity that can only read and write data.</li>
+          <li><strong>Monitoring with Application Insights.</strong> The API sends requests, SQL calls, exceptions and logs through OpenTelemetry. It authenticates with its managed identity, so there is no key to leak. A daily cap keeps it within the free tier: collection stops instead of billing.</li>
           <li><strong>Infrastructure as code and OIDC.</strong> GitHub Actions tests, builds and deploys with Bicep, without long-lived Azure credentials.</li>
           <li><strong>Migrations run in the pipeline</strong>, not at application startup, so the running API needs no permission to change the schema.</li>
           <li><strong>Health probes that let the database sleep.</strong> The platform probes the port rather than the health endpoint, which would query the database and keep it awake.</li>

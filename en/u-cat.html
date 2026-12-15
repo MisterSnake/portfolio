@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>U Cat: architecture and design — Esteban Muñoz</title>
+  <meta name="description" content="Architecture and design decisions behind U Cat, a real-time multiplayer browser game with an AI opponent driven by a neural network trained by self-play.">
+  <meta property="og:title" content="U Cat: architecture and design — Esteban Muñoz">
+  <meta property="og:description" content="A neural network trained from scratch by self-play, served with ONNX Runtime inside a FastAPI game server on Azure's free tier.">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="en_US">
+  <link rel="alternate" hreflang="en" href="../en/u-cat.html">
+  <link rel="alternate" hreflang="es" href="../es/u-cat.html">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2338bdf8'/%3E%3Ctext x='16' y='22' font-family='monospace' font-size='15' font-weight='700' text-anchor='middle' fill='%230b0f14'%3EEM%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../style.css">
+  <script>
+    (function () {
+      var saved = localStorage.getItem('theme');
+      var theme = saved || (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="logo" href="index.html">esteban<span>.muñoz</span></a>
+      <nav aria-label="Main">
+        <ul class="nav-links">
+          <li><a href="index.html#about">About</a></li>
+          <li><a href="index.html#projects">Projects</a></li>
+          <li><a href="index.html#experience">Experience</a></li>
+          <li><a href="index.html#education">Education</a></li>
+          <li><a href="index.html#contact">Contact</a></li>
+        </ul>
+      </nav>
+      <div class="lang-switch" role="group" aria-label="Language">
+        <a href="../en/u-cat.html" aria-current="page" hreflang="en" lang="en">EN</a>
+        <a href="../es/u-cat.html" hreflang="es" lang="es">ES</a>
+      </div>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to light theme" aria-pressed="false" data-label-light="Switch to light theme" data-label-dark="Switch to dark theme">
+        <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="main">
+    <article class="container article">
+      <p class="article-back"><a href="index.html#projects">← Back to projects</a></p>
+      <p class="eyebrow">Architecture and design</p>
+      <h1>U Cat</h1>
+      <p class="article-lead">A real-time multiplayer browser game: a FastAPI game server, a React frontend and an AI opponent, all running on Azure's free tier.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="https://lemon-bay-05e55200f.5.azurestaticapps.net/" target="_blank" rel="noopener noreferrer">Play the game ↗</a>
+        <a class="btn btn-ghost" href="https://github.com/MisterSnake/Ugato" target="_blank" rel="noopener noreferrer">View the code ↗</a>
+      </div>
+
+      <section id="overview">
+        <h2>Overview</h2>
+        <p>Two to five players take turns marking cells on a shared board from 8x8 to 30x30. Each 5-cell U a player forms scores a point. The game ends when the board is full, when only one player is left, or when the players vote to end it. Players can also play alone against the AI, at four levels: Easy, Medium, Hard and Very Hard.</p>
+        <ul class="tags"><li>Python</li><li>FastAPI</li><li>WebSockets</li><li>Neural Networks</li><li>PyTorch</li><li>ONNX Runtime</li><li>NumPy</li><li>React</li><li>TypeScript</li><li>Vite</li><li>pytest</li><li>Vitest</li><li>Docker</li><li>Azure</li><li>Bicep</li><li>GitHub Actions</li></ul>
+      </section>
+
+      <section id="architecture">
+        <h2>Architecture</h2>
+        <p>The repository holds three independent apps, each in its own folder with its own dependencies and no shared build.</p>
+        <figure class="diagram">
+          <div class="layers">
+            <div class="layer-row">
+              <div class="node"><strong>Frontend</strong><span>React + TypeScript. Lobby and game screens, mouse and touch input. Azure Static Web Apps.</span></div>
+              <div class="node"><strong>Training pipeline</strong><span>PyTorch, offline. Trains the AI and exports it as ONNX models.</span></div>
+            </div>
+            <div class="layer-arrow" aria-hidden="true">↓</div>
+            <div class="node node-accent"><strong>Game server</strong><span>FastAPI in one process: rules, lobby, games in memory, timers and AI players. Azure Container Apps.</span></div>
+          </div>
+          <figcaption>The frontend talks to the server over a WebSocket; the training pipeline only hands the server model files.</figcaption>
+        </figure>
+        <ul>
+          <li><strong>The server owns the rules.</strong> It validates every action and sends the resulting state to every player. The frontend mirrors the validation only to give instant feedback in forms.</li>
+          <li><strong>One WebSocket per player</strong> carries the lobby and the game: the client sends actions, and the server pushes each change as it happens.</li>
+          <li><strong>Training stays out of production.</strong> PyTorch is hundreds of MB and the server never imports the training code. The only contract between them is the model format: the board in, move scores and win chances out.</li>
+          <li><strong>A frontend built for desktop and phone,</strong> with mouse-wheel zoom on desktop, tap handling on touch screens and cell animations that make each move easy to follow.</li>
+        </ul>
+      </section>
+
+      <section id="server">
+        <h2>Game server</h2>
+        <ul>
+          <li><strong>One process holds every game in memory.</strong> FastAPI on a single worker, with one asyncio event loop that runs all games, turn clocks and timers. It is simple and fast, and it fits a free tier.</li>
+          <li><strong>WebSockets for real-time play.</strong> The lobby and every game push state changes to all players as they happen.</li>
+          <li><strong>Rules for real players.</strong> Optional turn clocks with an increment, a preparation phase before the first move, alerts and then expulsion for inactive players, and a vote to end the game early.</li>
+          <li><strong>Trade-offs:</strong> games live in memory, so the server can never run more than one replica, and a deployment ends the games in progress.</li>
+        </ul>
+      </section>
+
+      <section id="testing">
+        <h2>Testing</h2>
+        <ul>
+          <li><strong>Test-driven development</strong> as the working rule, in the backend, the frontend and the training pipeline.</li>
+          <li><strong>One set of rule cases for two engines.</strong> The training engine is a second copy of the rules, so the same data-file test cases run against it and against the server's rules, and a test keeps both copies of the cases identical.</li>
+          <li><strong>The AI is tested without trained models.</strong> Unit tests use a fake model with chosen outputs, and integration tests play a full game against a tiny random-weight ONNX network.</li>
+          <li><strong>pytest and Vitest</strong> with React Testing Library; every pull request runs the tests, the lint, the build and a check of the Bicep template.</li>
+        </ul>
+      </section>
+
+      <section id="delivery">
+        <h2>Cloud and delivery</h2>
+        <ul>
+          <li><strong>Designed around Azure's free offers:</strong> Static Web Apps for the frontend and Container Apps for the backend, scaling from zero to one replica. The cost is a short cold start on the first visit.</li>
+          <li><strong>Infrastructure as code and OIDC.</strong> GitHub Actions builds the backend image, publishes it to GitHub Container Registry and deploys with Bicep, without long-lived Azure credentials.</li>
+          <li><strong>The models ship with the code.</strong> The ONNX files and their level table live in the backend's repository, so a deployment always has a matching set.</li>
+        </ul>
+      </section>
+
+      <section id="process">
+        <h2>Spec-driven development</h2>
+        <p>Each change was written up with <a href="https://github.com/Fission-AI/OpenSpec" target="_blank" rel="noopener noreferrer">OpenSpec</a> before it was built: proposal, specification, design and task list. The training design records every experiment, with its measurements and the options that were rejected, and is versioned with the code.</p>
+      </section>
+
+      <section id="ai">
+        <h2>The AI: a trained neural network</h2>
+        <p>The AI has no hand-written strategy. The code knows the rules of the game and nothing else: every move the AI plays comes from a neural network that learned the game by playing against itself.</p>
+        <figure class="diagram">
+          <p class="flow-label">Training (offline, on a laptop)</p>
+          <ol class="flow">
+            <li class="node">Self-play games</li>
+            <li class="node">Search picks the moves</li>
+            <li class="node">Network learns from them</li>
+            <li class="node">New checkpoint</li>
+          </ol>
+          <p class="flow-label">Selection</p>
+          <ol class="flow">
+            <li class="node">Checkpoints</li>
+            <li class="node">Elo ladder</li>
+            <li class="node">Level table</li>
+            <li class="node">ONNX export</li>
+          </ol>
+          <p class="node node-accent flow-store">9 models across Easy, Medium, Hard and Very Hard, shipped with the backend</p>
+          <figcaption>The network trains in a loop of self-play; a tournament between its checkpoints decides which ones become levels.</figcaption>
+        </figure>
+        <ul>
+          <li><strong>A small residual network for every board size.</strong> Six convolutional residual blocks of 32 channels, about 123,000 parameters. A policy head gives one score per cell, and a value head gives each player's chance of winning, plus a draw. Being fully convolutional, the same network plays any board from 8x8 to 30x30.</li>
+          <li><strong>Trained from scratch by self-play,</strong> in the style of Gumbel AlphaZero. During training a search with 16 simulations per move acts as the teacher, and the network learns the moves the search chooses. A third head, which predicts the final point margin, gives a denser signal than win or lose and is dropped when the model is exported.</li>
+          <li><strong>No GPU and no cost.</strong> Training ran on the CPU of my laptop. The rules were rewritten as tensor operations so hundreds of games advance at once: a convolution with the four U shapes finds every completed U on the board in one step.</li>
+          <li><strong>A curriculum over board size.</strong> Training started on 8x8 to 10x10 boards and moved to 12x12. Larger boards are never trained on: the network carries what it learns on small boards over to them, and an evaluation checks it on boards up to 30x30.</li>
+          <li><strong>Debugged with measurements.</strong> Training stalled for hundreds of iterations. The cause was that the search had stopped being stronger than the network alone, so it had nothing left to teach. Retuning the search and the training targets broke the plateau: the new checkpoints won 76 to 78% of the points against the stalled ones.</li>
+          <li><strong>Levels come from the network's own history.</strong> An Elo ladder of 27,000 games between 22 checkpoints rated each one per board-size group. Each level keeps the checkpoints in its rating range, so an easier level is an earlier, genuinely weaker network rather than a strong one making random mistakes.</li>
+          <li><strong>Checked by a person, not only by numbers.</strong> The ladder measures checkpoints against each other, not against people. Playing every level showed each one a step too easy, so the levels were re-spaced from the same ladder.</li>
+        </ul>
+      </section>
+
+      <section id="ai-play">
+        <h2>Playing against the network</h2>
+        <figure class="diagram">
+          <ol class="flow">
+            <li class="node">Board as 24 input planes</li>
+            <li class="node">ONNX network</li>
+            <li class="node">Mask and level sampling</li>
+            <li class="node">Move</li>
+          </ol>
+          <figcaption>Each AI move is one forward pass of the network, about 2 ms on a 30x30 board.</figcaption>
+        </figure>
+        <ul>
+          <li><strong>ONNX Runtime instead of PyTorch.</strong> It is about 28 MB against hundreds of MB, so the models run inside the existing game server on 0.25 vCPU, with no extra service and no extra cost.</li>
+          <li><strong>The network plays alone in production.</strong> There is no search at play time: every move comes from the network's output and the level's sampling settings.</li>
+          <li><strong>Never blocks the game loop.</strong> Inference runs in a worker thread with a time limit, so other games and their clocks keep running while the AI thinks.</li>
+          <li><strong>Varied, but never wild.</strong> Every level plays with some randomness so games feel human and do not repeat, but a move is only played if the network rates it at least 40% as likely as its best one. The board is also flipped or turned at random before each move. Each game picks one of the level's networks at random.</li>
+          <li><strong>The AI is a seat without a connection.</strong> The rules, clocks and timers needed no special case for it. The only difference is that AI players never vote to end a game.</li>
+          <li><strong>A fallback chain:</strong> if the chosen model fails, a backup model plays that move, and if that fails too, a random legal move. If no model loads, the "Play vs AI" option is simply hidden.</li>
+          <li><strong>Trade-offs:</strong> the AI only plays one-on-one games, and the Easy and Medium levels have a single network each.</li>
+        </ul>
+      </section>
+
+      <div class="hero-actions article-end">
+        <a class="btn btn-primary" href="https://lemon-bay-05e55200f.5.azurestaticapps.net/" target="_blank" rel="noopener noreferrer">Play the game ↗</a>
+        <a class="btn btn-ghost" href="https://github.com/MisterSnake/Ugato" target="_blank" rel="noopener noreferrer">View the code ↗</a>
+      </div>
+      <p class="article-back"><a href="index.html#projects">← Back to projects</a></p>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>© <span id="year">2026</span> Esteban Muñoz.</p>
+    </div>
+  </footer>
+
+  <script src="../theme.js"></script>
+</body>
+</html>

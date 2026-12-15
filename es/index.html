@@ -70,19 +70,19 @@
         <dl class="skills">
           <div>
             <dt>Lenguajes</dt>
-            <dd><ul class="tags"><li>C#</li><li>JavaScript</li><li>TypeScript</li><li>Python</li><li>HTML</li><li>CSS</li><li>SASS</li></ul></dd>
+            <dd><ul class="tags"><li>C#</li><li>TypeScript</li><li>JavaScript</li><li>Python</li><li>SQL</li><li>HTML</li><li>CSS</li><li>SASS</li></ul></dd>
           </div>
           <div>
-            <dt>Frameworks</dt>
-            <dd><ul class="tags"><li>.NET Core</li><li>.NET Framework</li><li>Angular</li><li>ASP.NET Zero</li></ul></dd>
+            <dt>Frameworks y librerías</dt>
+            <dd><ul class="tags"><li>.NET Core</li><li>ASP.NET Core</li><li>.NET Framework</li><li>Angular</li><li>React</li><li>FastAPI</li><li>ASP.NET Zero</li></ul></dd>
           </div>
           <div>
             <dt>Herramientas de IA</dt>
-            <dd><ul class="tags"><li>GitHub Copilot</li><li>Claude Code</li><li>OpenSpec</li><li>Spec-Driven Development</li></ul></dd>
+            <dd><ul class="tags"><li>GitHub Copilot</li><li>Claude Code</li><li>OpenSpec</li><li>Spec-Driven Development</li><li>LangChain</li><li>AutoGen</li><li>OpenAI API</li><li>Claude API</li><li>Gemini API</li><li>PyTorch</li><li>ONNX Runtime</li></ul></dd>
           </div>
           <div>
             <dt>Otras tecnologías</dt>
-            <dd><ul class="tags"><li>SQL Server</li><li>Entity Framework</li><li>LangChain</li><li>AutoGen</li><li>FastAPI</li><li>Hangfire</li><li>Razor</li><li>Web Forms</li><li>MongoDB</li><li>Pandas</li><li>Google Maps API</li><li>Crystal Reports</li><li>Visual Studio</li></ul></dd>
+            <dd><ul class="tags"><li>SQL Server</li><li>Entity Framework Core</li><li>Dapper</li><li>MediatR</li><li>WebSockets</li><li>Azure</li><li>Bicep</li><li>GitHub Actions</li><li>Azure DevOps</li><li>Docker</li><li>Application Insights</li><li>xUnit</li><li>Testcontainers</li><li>pytest</li><li>Vitest</li><li>Hangfire</li><li>Razor</li><li>Web Forms</li><li>MongoDB</li><li>Pandas</li><li>NumPy</li><li>Google Maps API</li><li>Crystal Reports</li><li>Visual Studio</li></ul></dd>
           </div>
         </dl>
       </div>
@@ -94,12 +94,13 @@
       <div class="projects-grid">
         <article class="card">
           <h3>U Cat — Juego multijugador en el navegador</h3>
-          <p>Un juego multijugador en tiempo real para 2 a 5 jugadores. Un backend en FastAPI maneja las reglas y el lobby mediante WebSockets, con un frontend en React + TypeScript pensado para escritorio y móvil. Con pruebas automatizadas y desplegado en Azure con GitHub Actions y Bicep, construido con desarrollo guiado por especificaciones (OpenSpec).</p>
-          <ul class="tags"><li>Python</li><li>FastAPI</li><li>WebSockets</li><li>React</li><li>TypeScript</li><li>Vite</li><li>Vitest</li><li>pytest</li><li>Docker</li><li>Azure</li><li>Bicep</li><li>GitHub Actions</li></ul>
+          <p>Un juego multijugador en tiempo real para 2 a 5 jugadores. Un backend en FastAPI maneja las reglas y el lobby mediante WebSockets, con un frontend en React + TypeScript pensado para escritorio y móvil. También se puede jugar contra una IA controlada por una red neuronal que entrené desde cero jugando contra sí misma y que se ejecuta con ONNX Runtime. Con pruebas automatizadas y desplegado en Azure con GitHub Actions y Bicep, construido con desarrollo guiado por especificaciones (OpenSpec).</p>
+          <ul class="tags"><li>Python</li><li>FastAPI</li><li>WebSockets</li><li>Neural Networks</li><li>PyTorch</li><li>ONNX Runtime</li><li>React</li><li>TypeScript</li><li>Vite</li><li>Vitest</li><li>pytest</li><li>Docker</li><li>Azure</li><li>Bicep</li><li>GitHub Actions</li></ul>
           <p class="card-note">Nota: el servidor del juego tiene un arranque en frío, por lo que la primera carga puede tardar un poco.</p>
           <div class="card-links">
             <a href="https://lemon-bay-05e55200f.5.azurestaticapps.net/" target="_blank" rel="noopener noreferrer" aria-label="Jugar U Cat">Jugar ↗</a>
             <a href="https://github.com/MisterSnake/Ugato" target="_blank" rel="noopener noreferrer" aria-label="Código fuente de U Cat">Código ↗</a>
+            <a href="u-cat.html" aria-label="Arquitectura y diseño de U Cat">Arquitectura y diseño →</a>
           </div>
         </article>
 
